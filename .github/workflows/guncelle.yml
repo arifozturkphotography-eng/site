@@ -1,0 +1,26 @@
+name: Siteyi guncelle
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7 * * * *'
+  push:
+    paths: ['.github/workflows/guncelle.yml']
+permissions:
+  contents: write
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Siteyi Google Apps Script'ten al
+        run: |
+          curl -sSL --data '{"fn":"siteKaynak","args":[]}' "https://script.google.com/macros/s/AKfycbyCdOxXv-V9PCMKy2MNcqtnM5h-YukLzooKcagIkAQvXXgbJEnVeXhXVzKKticMO_Uycg/exec" -o yanit.json
+          python3 -c "import json; d=json.load(open('yanit.json')); assert d['ok'], d; open('index.html','w',encoding='utf-8').write(d['result'])"
+          rm yanit.json
+          grep -q 'gas-wait' index.html
+      - name: Kaydet
+        run: |
+          git config user.name "site-bot"
+          git config user.email "site-bot@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || (git commit -m "Site guncellendi" && git push)
