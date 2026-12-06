@@ -1335,6 +1335,7 @@ function liveSetup(){
 }
 function init(cfg){
   C=Object.assign({},DEMO,cfg);
+  if(C.FILES&&!/googleusercontent/.test(location.hostname)){Object.keys(C.FILES).forEach(k=>{if(/\.mp4$/i.test(k))delete C.FILES[k]})}
   liveSetup();
   document.title=C.STUDIO;
   document.documentElement.style.setProperty('--ov',C.BANNER_OVERLAY??0.72);
