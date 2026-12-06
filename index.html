@@ -712,6 +712,7 @@ footer p{margin:0;color:var(--fog)}
 #fsForm{margin-top:26px;text-align:left}
 #fsForm label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
 #fsForm input{width:100%;font:inherit;font-size:20px;font-weight:600;color:var(--ink)!important;-webkit-text-fill-color:var(--ink);caret-color:var(--ink);opacity:1;letter-spacing:.2em;text-align:center;padding:14px;border:1px solid var(--mist);border-radius:10px;background:#f7f8f8;box-sizing:border-box}
+#fsForm .fs-in{font-size:16px;font-weight:500;letter-spacing:0;text-align:left;margin-bottom:12px}
 #fsForm input::placeholder{color:var(--fog);-webkit-text-fill-color:var(--fog);font-weight:400}
 #fsForm input:focus{outline:none;border-color:var(--navy);background:#fff}
 #fsForm button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;margin-top:14px;padding:15px;border-radius:999px;background:var(--navy);color:#fff;font-weight:600;font-size:15px;transition:background .25s}
@@ -959,9 +960,9 @@ footer p{margin:0;color:var(--fog)}
       <img class="fs-lg" src="img/logo.png" alt="Arif Öztürk Photography">
       <p class="fs-k">Fotoğraf seçimi</p>
       <h1>Albümünüz için<br><strong>fotoğraflarınızı seçin</strong></h1>
-      <p class="fs-p">Size özel gönderdiğimiz şifreyi yazın, fotoğraflarınızı görün ve en sevdiklerinizi işaretleyin.</p>
-      <form id="fsForm" autocomplete="off"><label for="fsCode">Şifreniz</label><input id="fsCode" type="text" inputmode="numeric" placeholder="Örn. 2027" required><button type="submit">Fotoğraflarımı gör <span aria-hidden="true">→</span></button><p class="fs-err" id="fsErr" role="alert"></p></form>
-      <p class="fs-demo">Deneme sayfası — şifreler: <b>4815</b> (Gülçimen &amp; Mert) · <b>2027</b> (örnek çift)</p>
+      <p class="fs-p">Çekim tarihinizi, isimlerinizi ve size verdiğimiz şifreyi yazın; çekiminizdeki tüm fotoğrafları görüp albümünüze girecekleri işaretleyin.</p>
+      <form id="fsForm" autocomplete="off"><label for="fsDate">Çekim tarihi</label><input id="fsDate" class="fs-in" type="date" required><label for="fsNames">İsimleriniz</label><input id="fsNames" class="fs-in" type="text" placeholder="Örn. Gülçimen &amp; Mert" required><label for="fsCode">Şifre</label><input id="fsCode" type="password" inputmode="numeric" placeholder="••••••" required><button type="submit">Fotoğraflarımı gör <span aria-hidden="true">→</span></button><p class="fs-err" id="fsErr" role="alert"></p></form>
+      <p class="fs-demo">Deneme sayfası — şifre: <b>202701</b>, herhangi bir tarih; isim olarak <b>Gülçimen</b> ya da başka bir isim yazın.</p>
     </div>
   </section>
   <section class="fs-app" id="fsApp" hidden>
@@ -1399,10 +1400,13 @@ let fsSaveT;function fsPersist(){fsSaveLocal();if(fsLive()){clearTimeout(fsSaveT
 function fsSrc(p){return p.thumb||U(p.src)}
 function fsFull(p){return p.full||U(p.src)||fsSrc(p)}
 function fsToast(t){const e=$('fsToast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
-$('fsForm').addEventListener('submit',e=>{e.preventDefault();const code=$('fsCode').value.trim();$('fsErr').textContent='';
-  if(fsLive()){$('fsErr').textContent='Yükleniyor…';google.script.run.withSuccessHandler(r=>{if(!r||!r.ok){$('fsErr').textContent='Şifre bulunamadı. Lütfen kontrol edin.';return}fsStart(r.data)}).withFailureHandler(()=>{$('fsErr').textContent='Bağlantı hatası, tekrar deneyin.'}).secimGiris(code);return}
-  const dm=FS_DEMOS.find(x=>x.code===code);if(!dm){$('fsErr').textContent='Şifre bulunamadı. Lütfen kontrol edin.';return}
-  fsStart(dm)});
+function fsDirect(code){$('fsErr').textContent='Yükleniyor…';
+  if(fsLive()){google.script.run.withSuccessHandler(r=>{if(!r||!r.ok){$('fsErr').textContent='Bağlantı geçersiz. Lütfen tarih, isim ve şifrenizle giriş yapın.';return}fsStart(r.data)}).withFailureHandler(()=>{$('fsErr').textContent='Bağlantı hatası, tekrar deneyin.'}).secimGiris(code);return}
+  const dm=FS_DEMOS.find(x=>x.code===code);if(dm)fsStart(dm);else $('fsErr').textContent=''}
+$('fsForm').addEventListener('submit',e=>{e.preventDefault();const pass=$('fsCode').value.trim(),date=$('fsDate').value,names=$('fsNames').value.trim();$('fsErr').textContent='';
+  if(fsLive()){$('fsErr').textContent='Fotoğraflarınız aranıyor…';google.script.run.withSuccessHandler(r=>{if(!r||!r.ok){$('fsErr').textContent=(r&&r.msg)||'Çekim bulunamadı. Lütfen bilgileri kontrol edin.';return}fsStart(r.data)}).withFailureHandler(()=>{$('fsErr').textContent='Bağlantı hatası, tekrar deneyin.'}).secimBul(date,names,pass);return}
+  if(pass!=='202701'){$('fsErr').textContent='Şifre hatalı.';return}
+  const dm=/g[uü]l[cç]imen|mert/i.test(names)?FS_DEMOS[1]:FS_DEMOS[0];fsStart(dm)});
 function fsStart(d){FS.data=d;FS.sel=d.sel||{};FS.notes=d.notes||{};FS.done=!!d.done;if(!fsLive())fsLoadLocal();
   $('fsLogin').hidden=true;$('fsApp').hidden=false;$('fsName').textContent=d.name;
   $('fsInfo').textContent=(d.date?d.date+' · ':'')+d.photos.length+' fotoğraf · Albümünüz için en fazla '+d.limit+' fotoğraf seçebilirsiniz.';
@@ -1469,7 +1473,7 @@ $('fsModal').addEventListener('click',e=>{const a=e.target.closest('[data-a]');i
 const PAGES=['istanbul-cekimi','etkinlikler','studyo','album-secimi','foto-secim','plato'];
 function route(){
   let h=decodeURIComponent(location.hash.slice(1));
-  if(h.startsWith('foto-secim/')){const c=h.slice(11);h='foto-secim';setTimeout(()=>{if(!FS.data&&c){$('fsCode').value=c;$('fsForm').requestSubmit()}},0)}
+  if(h.startsWith('foto-secim/')){const c=h.slice(11);h='foto-secim';setTimeout(()=>{if(!FS.data&&c){fsDirect(c)}},0)}
   const gate=!h||h==='giris';
   const isS=h==='studyo'||h.startsWith('s-');
   const plato=h.startsWith('plato-')&&C?C.PLATOS.find(p=>'plato-'+p.id===h):null;
@@ -1488,7 +1492,7 @@ function route(){
 }
 window.addEventListener('hashchange',route);
 
-
+// --- plato detay sayfası ---
 function renderPlato(p){
   const ph=p.photos||[],wa=`https:\/\/wa.me/${String(C.WHATSAPP).replace(/\D/g,'')}?text=${encodeURIComponent(p.name+' hakkında bilgi almak istiyorum.')}`;
   $('pdHero').innerHTML=`<a class="back" href="#platolar">← Tüm platolar</a>
@@ -1507,8 +1511,8 @@ function renderPlato(p){
 $('pdHero').addEventListener('click',e=>{if(e.target.closest('#pdPlay')){const p=pdCur();if(p)openLb(p.photos,0,p.name);return}const b=e.target.closest('[data-pdpick]');if(!b)return;setPlato(b.dataset.pdpick);location.hash='randevu'});
 const pdCur=()=>C.PLATOS.find(x=>x.id===$('pdGal').dataset.id);
 $('pdGal').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;const p=pdCur();if(p)openLb(p.photos,+b.dataset.pg,p.name)});
-
-
+/* Bulut kolaj: farklı boyutlarda dikdörtgenlerden oluşan, kenarları düzensiz bir küme (19 parça).
+   Fotoğraf azsa baştan tekrarlanır. Koordinatlar 1443×1271'lik bir çerçeveye göredir. */
 const PD_TILES=[[116, 0, 193, 165], [0, 178, 309, 216], [0, 406, 309, 428], [0, 845, 309, 265], [0, 1121, 309, 150], [324, 86, 250, 415], [324, 512, 385, 398], [324, 922, 188, 253], [523, 922, 188, 186], [523, 1119, 204, 152], [587, 35, 203, 162], [587, 209, 316, 292], [720, 512, 440, 296], [720, 820, 297, 202], [915, 290, 246, 210], [1026, 820, 134, 118], [1026, 948, 331, 203], [1170, 410, 273, 210], [1170, 632, 273, 304]];
 const PD_FILL=[[0,0,104,164],[320,0,128,72],[868,0,88,196],[968,0,128,200],[1108,0,88,80],[1208,0,128,128],[1348,0,95,80],[460,0,116,72],[804,0,52,104],[1108,92,88,100],[1348,92,95,200],[804,116,52,80],[1208,140,128,160],[1108,204,88,72],[916,212,180,64],[1348,304,95,92],[1172,312,164,84],[1368,948,75,80],[724,1036,128,72],[864,1036,148,235],[1368,1040,75,128],[740,1120,112,151],[1024,1164,160,107],[1196,1164,68,107],[1276,1164,80,107],[1368,1180,75,91],[320,1188,108,83],[440,1188,72,83]];
 function pdBrick(ph,name){const W=1443,H=1271;const g=$('pdGal');if(g)g.classList.toggle('m',pdMob);
@@ -1635,7 +1639,7 @@ $('aModal').addEventListener('keydown',e=>{
 });
 $('aCopy').addEventListener('click',async()=>{const st=$('aStat');try{await navigator.clipboard.writeText(aMessage());st.textContent='Özet kopyalandı.';st.style.color='var(--mist)'}catch(e){st.textContent='Kopyalanamadı; lütfen WhatsApp ile gönder bağlantısını kullanın.';st.style.color='#ffb4ab'}});
 
-// --- hizmetler: solda başlıklar, sağda açıklama ---
+
 function showSv(i,anim=true){
   const s=C.SERVICES[i];if(!s)return;
   document.querySelectorAll('.svb').forEach(b=>b.setAttribute('aria-selected',+b.dataset.sv===i));
