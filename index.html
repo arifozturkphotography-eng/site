@@ -1241,7 +1241,11 @@ const DEMO = {
   ],
   HIGHLIGHTS:[['₺9.500’den','başlayan fiyatlar'],['15+ yıl','düğün fotoğrafçılığı tecrübesi'],['Anlaşmalı','gelinlikçilerimiz'],['Gelinlerimize','en uygun paketler']],
   EXTRAS:[{id:'video-klip',name:'Video Klip',price:2000},{id:'drone',name:'Drone Çekimi',price:2500}],
+  BOOK_EXTRA:[{id:"istanbul-sokak",name:"İstanbul Sokak Çekimi",minutes:120}],
   PLATOS:[
+    {id:"yildiz-korusu",name:"Yıldız Korusu",area:"Beşiktaş",tag:"Boğaz'a Bakan Tarihi Koru",minutes:60,img:"",photos:[],
+     desc:"Beşiktaş'ta, Osmanlı saray bahçelerinden günümüze kalan Yıldız Korusu; asırlık ağaçları, göletleri, taş köprüleri ve tarihi köşkleriyle şehrin ortasında doğal ve zarif bir çekim alanıdır. Mevsimin her döneminde farklı bir renk sunan korunun patikaları ve tarihi yapıları, romantik ve klasik dış çekimler için idealdir.",
+     feats:["Asırlık ağaçlar ve göletler", "Tarihi köşkler ve taş köprüler", "Şehrin merkezinde, ulaşımı kolay"]},
     {id:"sariyer-korusu",name:"Sarıyer Korusu Plato",area:"Sarıyer",tag:"Doğanın İçinde Zamansız Kareler",minutes:60,img:"pl-sariyer-korusu-01",photos:["pl-sariyer-korusu-01", "pl-sariyer-korusu-02", "pl-sariyer-korusu-03", "pl-sariyer-korusu-04", "pl-sariyer-korusu-05", "pl-sariyer-korusu-06", "pl-sariyer-korusu-07", "pl-sariyer-korusu-08", "pl-sariyer-korusu-09", "pl-sariyer-korusu-10", "pl-sariyer-korusu-11", "pl-sariyer-korusu-12", "pl-sariyer-korusu-13", "pl-sariyer-korusu-14"],
      desc:"Sarıyer'de, ormanın doğal atmosferi içerisinde yer alan Sarıyer Korusu; açık ve kapalı çekim alanlarıyla dört mevsim fotoğraf çekimine uygundur. Yağmurlu havalarda da çekime devam edilebilen kapalı alanları ve orman içerisindeki güncel çekim noktalarıyla doğayla iç içe, romantik ve doğal kareler sunar.",
      feats:["Açık ve kapalı çekim alanları", "Dört mevsim çekime uygun", "Yağmurlu havada da çekim imkânı"]},
@@ -1307,7 +1311,7 @@ const today=new Date();today.setHours(0,0,0,0);
 const F=p=>(C&&C.FILES&&C.FILES[p])||p;
 const U=k=>F((C.IMAGES&&C.IMAGES[k])||k||'');
 const img=(k,alt,extra='')=>U(k)?`<img src="${esc(U(k))}" alt="${esc(alt)}" loading="lazy" ${extra}>`:'';
-const plato=()=>C.PLATOS.find(p=>p.id===st.plato);
+const plato=()=>C.PLATOS.concat(C.BOOK_EXTRA||[]).find(p=>p.id===st.plato);
 const maxDate=()=>{const d=new Date(today);d.setDate(d.getDate()+C.DAYS_AHEAD);return d};
 const dayOk=s=>{if(!s)return false;const d=parseYmd(s);return d>=today&&d<=maxDate()&&!C.CLOSED_DAYS.includes(d.getDay())};
 const extrasSel=()=>C.EXTRAS.filter(e=>st.extras.includes(e.id));
@@ -1364,7 +1368,7 @@ function init(cfg){
   $('gIgB').href='https:\/\/instagram.com/'+ig2;$('gIgB').textContent='@'+ig2;$('sIg').href=$('sIg3').href='https:\/\/instagram.com/'+ig2;$('sIg2').href='https:\/\/instagram.com/'+ig2;$('sIg2').textContent='Instagram · @'+ig2;
   $('dots').innerHTML=C.BANNERS.map((b,i)=>`<button aria-label="${i+1}. haber" data-i="${i}"></button>`).join('');
   $('strip').innerHTML=C.HIGHLIGHTS.map(h=>`<div class="fact"><b>${esc(h[0])}</b><span>${esc(h[1])}</span></div>`).join('');
-  $('platoCards').innerHTML=C.PLATOS.map(p=>`<article class="pcard"><a class="pimg" href="#plato-${esc(p.id)}" aria-label="${esc(p.name)} detayları">${img(p.img,p.name)}</a><div class="pbody"><h3><a href="#plato-${esc(p.id)}">${esc(p.name)}</a></h3><span class="area">${esc(p.area||'')}${p.tag?' · '+esc(p.tag):''}</span><span class="meta">${durTxt(p.minutes)} çekim</span><div class="pacts"><a class="btn soft" href="#plato-${esc(p.id)}">Detaylar</a><button class="btn main" data-pick="${esc(p.id)}">Randevu al</button></div></div></article>`).join('');
+  $('platoCards').innerHTML=C.PLATOS.filter(p=>p.img).map(p=>`<article class="pcard"><a class="pimg" href="#plato-${esc(p.id)}" aria-label="${esc(p.name)} detayları">${img(p.img,p.name)}</a><div class="pbody"><h3><a href="#plato-${esc(p.id)}">${esc(p.name)}</a></h3><span class="area">${esc(p.area||'')}${p.tag?' · '+esc(p.tag):''}</span><span class="meta">${durTxt(p.minutes)} çekim</span><div class="pacts"><a class="btn soft" href="#plato-${esc(p.id)}">Detaylar</a><button class="btn main" data-pick="${esc(p.id)}">Randevu al</button></div></div></article>`).join('');
   $('services').innerHTML=C.SERVICES.map((s,i)=>`<li><button class="svb" role="tab" id="svb${i}" data-sv="${i}" aria-selected="${i===0}" aria-controls="svPanel">${img(s[1],'')}<b>${esc(s[0])}</b><i aria-hidden="true">→</i></button></li>`).join('');
   showSv(0,false);
   const G=C.GALLERY,NR=5,per=Math.max(8,Math.ceil(G.length/NR)),rows=Array.from({length:NR},(_,r)=>Array.from({length:per},(_,i)=>G[(r*per+i)%G.length]));
@@ -1477,7 +1481,7 @@ function route(){
   if(h.startsWith('foto-secim/')){const c=h.slice(11);h='foto-secim';setTimeout(()=>{if(!FS.data&&c){fsDirect(c)}},0)}
   const gate=!h||h==='giris';
   const isS=h==='studyo'||h.startsWith('s-');
-  const plato=h.startsWith('plato-')&&C?C.PLATOS.find(p=>'plato-'+p.id===h):null;
+  const plato=h.startsWith('plato-')&&C?C.PLATOS.find(p=>p.img&&'plato-'+p.id===h):null;
   const page=isS?'studyo':plato?'plato':(PAGES.includes(h)?h:null);
   if(plato)renderPlato(plato);else if(C)document.title=C.STUDIO;
   document.body.dataset.view=gate?'gate':(isS?'studyo':'site');
@@ -1506,7 +1510,7 @@ function renderPlato(p){
     <div class="pd-cap-acts"><button class="btn main" type="button" data-pdpick="${esc(p.id)}">Bu platoya randevu al</button><a class="lnk" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>${ph.length>1?`<button class="lnk" type="button" id="pdPlay">Tam ekran izle</button>`:''}</div>`;
   $('pdGal').innerHTML=ph.length?pdBrick(ph,p.name):'<div class="pd-empty">Bu platodan çekim fotoğrafları yakında eklenecek.</div>';
   $('pdGal').dataset.id=p.id;
-  $('pdOthers').innerHTML=C.PLATOS.filter(x=>x.id!==p.id).map(x=>`<a href="#plato-${esc(x.id)}">${img(x.img,'')}<span><b>${esc(x.name)}</b><span>${esc(x.tag||x.area)}</span></span></a>`).join('');
+  $('pdOthers').innerHTML=C.PLATOS.filter(x=>x.img&&x.id!==p.id).map(x=>`<a href="#plato-${esc(x.id)}">${img(x.img,'')}<span><b>${esc(x.name)}</b><span>${esc(x.tag||x.area)}</span></span></a>`).join('');
   document.title=p.name+' · '+C.STUDIO;
 }
 $('pdHero').addEventListener('click',e=>{if(e.target.closest('#pdPlay')){const p=pdCur();if(p)openLb(p.photos,0,p.name);return}const b=e.target.closest('[data-pdpick]');if(!b)return;setPlato(b.dataset.pdpick);location.hash='randevu'});
@@ -1757,7 +1761,7 @@ function loadBusy(){
 const phoneOk=v=>{let d=v.replace(/\D/g,'');if(d.startsWith('90'))d=d.slice(2);if(!d.startsWith('0'))d='0'+d;return /^05\d{9}$/.test(d)?d:null};
 function fillForm(){
   $('fDate').min=ymd(today);$('fDate').max=ymd(maxDate());
-  $('fPlato').innerHTML='<option value="">Plato seçin</option>'+C.PLATOS.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${durTxt(p.minutes)}</option>`).join('');
+  $('fPlato').innerHTML='<option value="">Plato seçin</option>'+C.PLATOS.concat(C.BOOK_EXTRA||[]).map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${durTxt(p.minutes)}</option>`).join('');
   $('fExtras').innerHTML=C.EXTRAS.map(e=>`<label class="ex"><input type="checkbox" data-x="${esc(e.id)}"><b>${esc(e.name)}</b><em>+ ${tl(e.price)}</em></label>`).join('');
 }
 function refresh(){
