@@ -18,9 +18,14 @@ jobs:
           python3 -c "import json; d=json.load(open('yanit.json')); assert d['ok'], d; open('index.html','w',encoding='utf-8').write(d['result'])"
           rm yanit.json
           grep -q 'gas-wait' index.html
+      - name: Videolari Drive'dan al
+        run: |
+          curl -sSL --data '{"fn":"getConfig","args":[]}' "https://script.google.com/macros/s/AKfycbyCdOxXv-V9PCMKy2MNcqtnM5h-YukLzooKcagIkAQvXXgbJEnVeXhXVzKKticMO_Uycg/exec" -o ayar.json
+          python3 -c "import json,os,urllib.request; f=json.load(open('ayar.json'))['result']['FILES']; [(os.makedirs(os.path.dirname(k),exist_ok=True), urllib.request.urlretrieve(v,k)) for k,v in f.items() if k.lower().endswith('.mp4')]"
+          rm ayar.json
       - name: Kaydet
         run: |
           git config user.name "site-bot"
           git config user.email "site-bot@users.noreply.github.com"
-          git add index.html
+          git add index.html img
           git diff --cached --quiet || (git commit -m "Site guncellendi" && git push)
