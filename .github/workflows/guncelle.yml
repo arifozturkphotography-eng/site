@@ -18,11 +18,47 @@ jobs:
           python3 -c "import json; d=json.load(open('yanit.json')); assert d['ok'], d; open('index.html','w',encoding='utf-8').write(d['result'])"
           rm yanit.json
           grep -q 'gas-wait' index.html
-      - name: Videolari Drive'dan al
+      - name: Ayarlari, videolari ve hizli gorselleri al
         run: |
           curl -sSL --data '{"fn":"getConfig","args":[]}' "https://script.google.com/macros/s/AKfycbyCdOxXv-V9PCMKy2MNcqtnM5h-YukLzooKcagIkAQvXXgbJEnVeXhXVzKKticMO_Uycg/exec" -o ayar.json
-          python3 -c "import json,os,urllib.request; f=json.load(open('ayar.json'))['result']['FILES']; [(os.makedirs(os.path.dirname(k),exist_ok=True), urllib.request.urlretrieve(v,k)) for k,v in f.items() if k.lower().endswith('.mp4')]"
-          rm ayar.json
+          cat > hazirla.py <<'PY'
+          import json, os, time, urllib.request
+          d = json.load(open('ayar.json'))
+          assert d.get('ok'), d
+          cfg = d['result']
+          files = cfg.get('FILES') or {}
+          def indir(url, yol):
+              os.makedirs(os.path.dirname(yol), exist_ok=True)
+              gecici = yol + '.tmp'
+              urllib.request.urlretrieve(url, gecici)
+              if os.path.getsize(gecici) < 2000:
+                  os.remove(gecici)
+                  raise Exception('kucuk dosya ' + yol)
+              os.replace(gecici, yol)
+          for k, v in files.items():
+              if k.lower().endswith('.mp4'):
+                  indir(v, k)
+          hizli = {'img/gate-dugun.jpg': 'w900', 'img/gate-studyo.jpg': 'w900',
+                   'img/b-randevu.jpg': 'w1920', 'img/b-album-secim.jpg': 'w1920'}
+          yerel = []
+          for k, boy in hizli.items():
+              if k in files:
+                  try:
+                      indir(files[k].replace('sz=w2000', 'sz=' + boy), k)
+                      yerel.append(k)
+                  except Exception as e:
+                      print('atlandi', k, e)
+          veri = json.dumps({'t': int(time.time() * 1000), 'c': cfg}, ensure_ascii=False).replace('</', '<\\/')
+          ek = '<script>window.__CFG=' + veri + ';window.__LOCAL=' + json.dumps(yerel) + ';</script>'
+          h = open('index.html', encoding='utf-8').read()
+          i = h.find('<head>')
+          assert i >= 0
+          h = h[:i + 6] + ek + h[i + 6:]
+          open('index.html', 'w', encoding='utf-8').write(h)
+          print('yerel:', yerel)
+          PY
+          python3 hazirla.py
+          rm ayar.json hazirla.py
       - name: Kaydet
         run: |
           git config user.name "site-bot"
