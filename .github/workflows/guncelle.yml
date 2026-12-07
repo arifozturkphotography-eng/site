@@ -48,14 +48,25 @@ jobs:
                       yerel.append(k)
                   except Exception as e:
                       print('atlandi', k, e)
+          import hashlib, re
+          yerelmap = {}
+          for k, v in files.items():
+              if k.count('/') != 1 or k in hizli or 'logo' in k.lower() or not re.search(r'\.(jpe?g|png|webp)$', k, re.I):
+                  continue
+              ad = 'img/h/' + hashlib.md5(k.encode('utf-8')).hexdigest()[:12] + '.jpg'
+              try:
+                  indir(v.replace('sz=w2000', 'sz=w1600'), ad)
+                  yerelmap[k] = ad
+              except Exception as e:
+                  print('atlandi', k, e)
           veri = json.dumps({'t': int(time.time() * 1000), 'c': cfg}, ensure_ascii=False).replace('</', '<\\/')
-          ek = '<script>window.__CFG=' + veri + ';window.__LOCAL=' + json.dumps(yerel) + ';</script>'
+          ek = '<script>window.__CFG=' + veri + ';window.__LOCAL=' + json.dumps(yerel) + ';window.__LOCALMAP=' + json.dumps(yerelmap, ensure_ascii=False).replace('</', '<\\/') + ';</script>'
           h = open('index.html', encoding='utf-8').read()
           i = h.find('<head>')
           assert i >= 0
           h = h[:i + 6] + ek + h[i + 6:]
           open('index.html', 'w', encoding='utf-8').write(h)
-          print('yerel:', yerel)
+          print('yerel:', yerel, len(yerelmap))
           PY
           python3 hazirla.py
           rm ayar.json hazirla.py
