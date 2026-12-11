@@ -39,7 +39,7 @@ jobs:
               if k.lower().endswith('.mp4'):
                   indir(v, k)
           hizli = {'img/gate-dugun.jpg': 'w900', 'img/gate-studyo.jpg': 'w900',
-                   'img/b-randevu.jpg': 'w1920', 'img/b-album-secim.jpg': 'w1920'}
+                   'img/b-randevu.jpg': 'w2560', 'img/b-album-secim.jpg': 'w2560'}
           yerel = []
           for k, boy in hizli.items():
               if k in files:
@@ -48,14 +48,16 @@ jobs:
                       yerel.append(k)
                   except Exception as e:
                       print('atlandi', k, e)
-          import hashlib, re
+          import hashlib, re, unicodedata
+          def nf(x): return unicodedata.normalize('NFC', x).lower()
+          banner = set(nf(x) for x in ['img/AŞKINIZA İSTANBUL ŞAHİT OLSUN.jpg', 'img/platoların genel blgileri.jpg', 'img/RANDEVUNUZU ONLİNE OLUŞTURUN.jpg', 'img/Düğün,Nişan ve Kına.jpg', 'img/albümünüzü birlikte hazırlayalım.jpg', 'img/b-bogaz.jpg', 'img/b-album.jpg', 'img/gate-album.jpg', 'img/gate-album-tasarim.jpg'])
           yerelmap = {}
           for k, v in files.items():
               if k.count('/') != 1 or k in hizli or 'logo' in k.lower() or not re.search(r'\.(jpe?g|png|webp)$', k, re.I):
                   continue
               ad = 'img/h/' + hashlib.md5(k.encode('utf-8')).hexdigest()[:12] + '.jpg'
               try:
-                  indir(v.replace('sz=w2000', 'sz=w1600'), ad)
+                  indir(v.replace('sz=w2000', 'sz=' + ('w2560' if nf(k) in banner or nf(k).startswith('img/b-') else 'w1600')), ad)
                   yerelmap[k] = ad
               except Exception as e:
                   print('atlandi', k, e)
