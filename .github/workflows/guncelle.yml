@@ -52,9 +52,10 @@ jobs:
           def nf(x): return unicodedata.normalize('NFC', x).lower()
           banner = set(nf(x) for x in ['img/AŞKINIZA İSTANBUL ŞAHİT OLSUN.jpg', 'img/platoların genel blgileri.jpg', 'img/RANDEVUNUZU ONLİNE OLUŞTURUN.jpg', 'img/Düğün,Nişan ve Kına.jpg', 'img/albümünüzü birlikte hazırlayalım.jpg', 'img/b-bogaz.jpg', 'img/b-album.jpg', 'img/gate-album.jpg', 'img/gate-album-tasarim.jpg'])
           for k, v in files.items():
-              if k.startswith('img/ats/') and re.search(r'\.(jpe?g|png|webp)$', k, re.I):
+              mm = re.search(r'(?:^|/)ats/([^/]+\.(?:jpe?g|png|webp|mp4))$', k, re.I)
+              if mm:
                   try:
-                      indir(v, k)
+                      indir(v, 'img/ats/' + mm.group(1))
                   except Exception as e:
                       print('atlandi', k, e)
           yerelmap = {}
