@@ -51,6 +51,12 @@ jobs:
           import hashlib, re, unicodedata
           def nf(x): return unicodedata.normalize('NFC', x).lower()
           banner = set(nf(x) for x in ['img/AŞKINIZA İSTANBUL ŞAHİT OLSUN.jpg', 'img/platoların genel blgileri.jpg', 'img/RANDEVUNUZU ONLİNE OLUŞTURUN.jpg', 'img/Düğün,Nişan ve Kına.jpg', 'img/albümünüzü birlikte hazırlayalım.jpg', 'img/b-bogaz.jpg', 'img/b-album.jpg', 'img/gate-album.jpg', 'img/gate-album-tasarim.jpg'])
+          for k, v in files.items():
+              if k.startswith('img/ats/') and re.search(r'\.(jpe?g|png|webp)$', k, re.I):
+                  try:
+                      indir(v, k)
+                  except Exception as e:
+                      print('atlandi', k, e)
           yerelmap = {}
           for k, v in files.items():
               if k.count('/') != 1 or k in hizli or 'logo' in k.lower() or not re.search(r'\.(jpe?g|png|webp)$', k, re.I):
